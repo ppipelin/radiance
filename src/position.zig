@@ -42,7 +42,7 @@ const CastleInfo = enum(u4) {
     KQkq,
 
     pub inline fn index(self: CastleInfo) u4 {
-        return @intFromEnum(self);
+        return @backingInt(self);
     }
 
     pub inline fn indexLsb(self: CastleInfo) u2 {
@@ -50,7 +50,7 @@ const CastleInfo = enum(u4) {
     }
 
     pub inline fn relativeCastle(self: CastleInfo, col: Color) CastleInfo {
-        return if (col.isWhite()) self else @enumFromInt(self.index() >> 2);
+        return if (col.isWhite()) self else @fromBackingInt(@intCast(self.index() >> 2));
     }
 };
 
@@ -222,13 +222,13 @@ pub const Position = struct {
             // Disable castle if king/rook is moved
             PieceType.king => {
                 if (from_piece.pieceToColor().isWhite()) {
-                    self.state.castle_info = @enumFromInt(self.state.castle_info.index() & ~CastleInfo.KQ.index());
+                    self.state.castle_info = @fromBackingInt(@intCast(self.state.castle_info.index() & ~CastleInfo.KQ.index()));
                     if (self.state.previous != null and self.state.previous.?.castle_info.index() & CastleInfo.K.index() > 0)
                         self.state.material_key ^= tables.hash_castling[CastleInfo.K.indexLsb()];
                     if (self.state.previous != null and self.state.previous.?.castle_info.index() & CastleInfo.Q.index() > 0)
                         self.state.material_key ^= tables.hash_castling[CastleInfo.Q.indexLsb()];
                 } else {
-                    self.state.castle_info = @enumFromInt(self.state.castle_info.index() & ~CastleInfo.kq.index());
+                    self.state.castle_info = @fromBackingInt(@intCast(self.state.castle_info.index() & ~CastleInfo.kq.index()));
                     if (self.state.previous != null and self.state.previous.?.castle_info.index() & CastleInfo.k.index() > 0)
                         self.state.material_key ^= tables.hash_castling[CastleInfo.k.indexLsb()];
                     if (self.state.previous != null and self.state.previous.?.castle_info.index() & CastleInfo.q.index() > 0)
@@ -238,16 +238,16 @@ pub const Position = struct {
             PieceType.rook => {
                 const col: Color = from_piece.pieceToColor();
                 if (move.getFrom() == self.rook_initial[0] and (self.state.castle_info.index() & CastleInfo.Q.index()) > 0) {
-                    self.state.castle_info = @enumFromInt(self.state.castle_info.index() & ~CastleInfo.Q.index());
+                    self.state.castle_info = @fromBackingInt(@intCast(self.state.castle_info.index() & ~CastleInfo.Q.index()));
                     self.state.material_key ^= tables.hash_castling[CastleInfo.Q.relativeCastle(col).indexLsb()];
                 } else if (move.getFrom() == self.rook_initial[1] and (self.state.castle_info.index() & CastleInfo.K.index()) > 0) {
-                    self.state.castle_info = @enumFromInt(self.state.castle_info.index() & ~CastleInfo.K.index());
+                    self.state.castle_info = @fromBackingInt(@intCast(self.state.castle_info.index() & ~CastleInfo.K.index()));
                     self.state.material_key ^= tables.hash_castling[CastleInfo.K.relativeCastle(col).indexLsb()];
                 } else if (move.getFrom() == self.rook_initial[2] and (self.state.castle_info.index() & CastleInfo.q.index()) > 0) {
-                    self.state.castle_info = @enumFromInt(self.state.castle_info.index() & ~CastleInfo.q.index());
+                    self.state.castle_info = @fromBackingInt(@intCast(self.state.castle_info.index() & ~CastleInfo.q.index()));
                     self.state.material_key ^= tables.hash_castling[CastleInfo.q.relativeCastle(col).indexLsb()];
                 } else if (move.getFrom() == self.rook_initial[3] and (self.state.castle_info.index() & CastleInfo.k.index()) > 0) {
-                    self.state.castle_info = @enumFromInt(self.state.castle_info.index() & ~CastleInfo.k.index());
+                    self.state.castle_info = @fromBackingInt(@intCast(self.state.castle_info.index() & ~CastleInfo.k.index()));
                     self.state.material_key ^= tables.hash_castling[CastleInfo.k.relativeCastle(col).indexLsb()];
                 }
             },
@@ -319,7 +319,7 @@ pub const Position = struct {
                 }
 
                 if (castleRemove != CastleInfo.none and self.state.castle_info.index() & castleRemove.index() > 0) {
-                    self.state.castle_info = @enumFromInt(self.state.castle_info.index() ^ castleRemove.index());
+                    self.state.castle_info = @fromBackingInt(@intCast(self.state.castle_info.index() ^ castleRemove.index()));
                     self.state.material_key ^= tables.hash_castling[castleRemove.indexLsb()];
                 }
 
@@ -685,7 +685,7 @@ pub const Position = struct {
         const bb_them: Bitboard = self.bb_colors[turn.invert().index()];
         const bb_all: Bitboard = bb_us | bb_them;
 
-        const our_king: Square = @enumFromInt(types.lsb(bb_us & self.bb_pieces[PieceType.king.index()]));
+        const our_king: Square = @fromBackingInt(@intCast(types.lsb(bb_us & self.bb_pieces[PieceType.king.index()])));
 
         std.debug.assert(from_piece != .none);
 
@@ -717,7 +717,7 @@ pub const Position = struct {
         // There is only one checker since non-king move:
         // We have to go between checker and king, or take attacker
         if (self.state.checkers != 0) {
-            const attacker: Square = @enumFromInt(types.lsb(self.state.checkers));
+            const attacker: Square = @fromBackingInt(@intCast(types.lsb(self.state.checkers)));
             std.debug.assert(attacker != .none);
 
             // Added special case for en passant if the pawn is the checker
@@ -753,8 +753,8 @@ pub const Position = struct {
         const bb_us: Bitboard = self.bb_colors[self.state.turn.index()];
         const bb_them: Bitboard = self.bb_colors[self.state.turn.invert().index()];
 
-        const king_us: Square = @enumFromInt(types.lsb(bb_us & self.bb_pieces[PieceType.king.index()]));
-        const king_them: Square = @enumFromInt(types.lsb(bb_them & self.bb_pieces[PieceType.king.index()]));
+        const king_us: Square = @fromBackingInt(@intCast(types.lsb(bb_us & self.bb_pieces[PieceType.king.index()])));
+        const king_them: Square = @fromBackingInt(@intCast(types.lsb(bb_them & self.bb_pieces[PieceType.king.index()])));
 
         self.state.pinned = .{ 0, 0 };
 
@@ -803,7 +803,7 @@ pub const Position = struct {
         const bb_them: Bitboard = self.bb_colors[self.state.turn.invert().index()];
         const bb_all: Bitboard = bb_us | bb_them;
 
-        const our_king: Square = @enumFromInt(types.lsb(bb_us & self.bb_pieces[PieceType.king.index()]));
+        const our_king: Square = @fromBackingInt(@intCast(types.lsb(bb_us & self.bb_pieces[PieceType.king.index()])));
 
         self.state.attacked = 0;
         // If the rook is attacked by a horizontal slider we cannot castle, this can only happen in chess 960
@@ -849,7 +849,7 @@ pub const Position = struct {
         const bb_them: Bitboard = self.bb_colors[color.invert().index()];
         const bb_all: Bitboard = bb_us | bb_them;
 
-        const our_king: Square = @enumFromInt(types.lsb(bb_us & self.bb_pieces[PieceType.king.index()]));
+        const our_king: Square = @fromBackingInt(@intCast(types.lsb(bb_us & self.bb_pieces[PieceType.king.index()])));
 
         // Pieces that can be taken
         var capture_mask: Bitboard = 0;
@@ -872,7 +872,7 @@ pub const Position = struct {
             // SingleCheck
             // Only non pinned pieces will be able to move
             1 => {
-                var checker_sq: Square = @enumFromInt(types.lsb(self.state.checkers));
+                var checker_sq: Square = @fromBackingInt(@intCast(types.lsb(self.state.checkers)));
                 switch (self.board[checker_sq.index()].pieceToPieceType()) {
                     // Can only take or move for pawn and knight
                     PieceType.pawn => {
@@ -1098,7 +1098,7 @@ pub const Position = struct {
                 from_piece = MoveFlags.promoteType(move.getFlags());
             }
 
-            if (flag == .capture or flag == .all and move.isCapture()) {
+            if (flag == .capture or (flag == .all and move.isCapture())) {
                 if (move.getFlags() != MoveFlags.en_passant) {
                     const capture_delta: Value = tables.material[to_piece.index()] - tables.material[from_piece.index()];
                     scores[i] += capture_delta;
@@ -1310,7 +1310,7 @@ pub const Position = struct {
                 sq_int += Direction.south.index() * 2;
             } else {
                 const p: Piece = try Piece.firstIndex(ch);
-                const sq: Square = @enumFromInt(sq_int);
+                const sq: Square = @fromBackingInt(@intCast(sq_int));
                 pos.add(p, sq);
                 pos.state.material_key ^= tables.hash_psq[p.index()][@intCast(sq_int)];
 
@@ -1350,19 +1350,19 @@ pub const Position = struct {
         for (castle) |ch| {
             switch (ch) {
                 'K' => {
-                    pos.state.castle_info = @enumFromInt(pos.state.castle_info.index() | CastleInfo.K.index());
+                    pos.state.castle_info = @fromBackingInt(@intCast(pos.state.castle_info.index() | CastleInfo.K.index()));
                     pos.state.material_key ^= tables.hash_castling[CastleInfo.K.indexLsb()];
                 },
                 'Q' => {
-                    pos.state.castle_info = @enumFromInt(pos.state.castle_info.index() | CastleInfo.Q.index());
+                    pos.state.castle_info = @fromBackingInt(@intCast(pos.state.castle_info.index() | CastleInfo.Q.index()));
                     pos.state.material_key ^= tables.hash_castling[CastleInfo.Q.indexLsb()];
                 },
                 'k' => {
-                    pos.state.castle_info = @enumFromInt(pos.state.castle_info.index() | CastleInfo.k.index());
+                    pos.state.castle_info = @fromBackingInt(@intCast(pos.state.castle_info.index() | CastleInfo.k.index()));
                     pos.state.material_key ^= tables.hash_castling[CastleInfo.k.indexLsb()];
                 },
                 'q' => {
-                    pos.state.castle_info = @enumFromInt(pos.state.castle_info.index() | CastleInfo.q.index());
+                    pos.state.castle_info = @fromBackingInt(@intCast(pos.state.castle_info.index() | CastleInfo.q.index()));
                     pos.state.material_key ^= tables.hash_castling[CastleInfo.q.indexLsb()];
                 },
                 '-' => {
@@ -1372,18 +1372,18 @@ pub const Position = struct {
                     // Shredder-FEN support
                     if (ch >= 65 and ch <= 72) {
                         if (ch - 65 > passed_king_w.file().index()) {
-                            pos.state.castle_info = @enumFromInt(pos.state.castle_info.index() | CastleInfo.K.index());
+                            pos.state.castle_info = @fromBackingInt(@intCast(pos.state.castle_info.index() | CastleInfo.K.index()));
                             pos.state.material_key ^= tables.hash_castling[CastleInfo.K.indexLsb()];
                         } else {
-                            pos.state.castle_info = @enumFromInt(pos.state.castle_info.index() | CastleInfo.Q.index());
+                            pos.state.castle_info = @fromBackingInt(@intCast(pos.state.castle_info.index() | CastleInfo.Q.index()));
                             pos.state.material_key ^= tables.hash_castling[CastleInfo.Q.indexLsb()];
                         }
                     } else if (ch >= 97 and ch <= 104) {
                         if (ch - 97 > passed_king_w.file().index()) {
-                            pos.state.castle_info = @enumFromInt(pos.state.castle_info.index() | CastleInfo.k.index());
+                            pos.state.castle_info = @fromBackingInt(@intCast(pos.state.castle_info.index() | CastleInfo.k.index()));
                             pos.state.material_key ^= tables.hash_castling[CastleInfo.k.indexLsb()];
                         } else {
-                            pos.state.castle_info = @enumFromInt(pos.state.castle_info.index() | CastleInfo.q.index());
+                            pos.state.castle_info = @fromBackingInt(@intCast(pos.state.castle_info.index() | CastleInfo.q.index()));
                             pos.state.material_key ^= tables.hash_castling[CastleInfo.q.indexLsb()];
                         }
                     } else {
@@ -1397,7 +1397,7 @@ pub const Position = struct {
         if (ep.len == 2) {
             for (types.square_to_str, 0..) |sq_str, i| {
                 if (std.ascii.eqlIgnoreCase(ep, sq_str)) {
-                    const sq_ep: Square = @enumFromInt(i);
+                    const sq_ep: Square = @fromBackingInt(@intCast(i));
                     pos.state.en_passant = sq_ep;
                     pos.state.material_key ^= tables.hash_en_passant[sq_ep.file().index()];
                     break;

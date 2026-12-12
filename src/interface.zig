@@ -11,7 +11,7 @@ const variable = @import("variable.zig");
 
 pub var g_stop: std.atomic.Value(bool) = .init(false);
 
-pub const StateList = std.ArrayListUnmanaged(position.State);
+pub const StateList = std.ArrayList(position.State);
 
 pub const Limits = struct {
     movestogo: u8 = 0,
@@ -25,7 +25,7 @@ pub const Limits = struct {
     inc: [types.Color.nb()]types.TimePoint = @splat(0),
     start: types.TimePoint = 0,
     movetime: types.TimePoint = 0,
-    searchmoves: std.ArrayListUnmanaged(types.Move) = .empty,
+    searchmoves: std.ArrayList(types.Move) = .empty,
 };
 
 pub const Option = struct {
@@ -319,7 +319,7 @@ fn cmd_setoption(io: std.Io, allocator: std.mem.Allocator, tokens: anytype, opti
         return;
     }
 
-    var list: std.ArrayListUnmanaged(u8) = .empty;
+    var list: std.ArrayList(u8) = .empty;
     defer list.deinit(allocator);
 
     // Read the option name (can contain spaces) until value
@@ -629,7 +629,7 @@ fn cmd_genfens(io: std.Io, stdout: *std.Io.Writer, tokens: anytype) !void {
 pub fn cmd_bench(io: std.Io, allocator: std.mem.Allocator, stdout: *std.Io.Writer, verbose: bool) anyerror!void {
     const t = std.Io.Timestamp.now(io, .real);
 
-    var list: std.ArrayListUnmanaged([]const u8) = .empty;
+    var list: std.ArrayList([]const u8) = .empty;
     defer list.deinit(allocator);
 
     var options: std.StringArrayHashMapUnmanaged(Option) = .empty;

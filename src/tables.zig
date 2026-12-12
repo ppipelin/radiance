@@ -46,7 +46,7 @@ pub const TranspositionEntry = extern struct {
     static_eval: Value,
     move: Move,
     depth: Depth,
-    flags: packed struct(u8) {
+    flags: bitpack struct(u8) {
         bound: TableBound,
         is_pv: bool = false,
         age: u5 = 0,
@@ -214,7 +214,7 @@ pub inline fn filterMovesBishop(sq: Square) Bitboard {
     b &= ~types.file;
     b &= ~(types.file << (types.board_size - 1));
     b &= ~types.rank;
-    b &= ~(types.rank << (types.board_size - 1) * types.board_size);
+    b &= ~(types.rank << ((types.board_size - 1) * types.board_size));
     return b;
 }
 
@@ -265,10 +265,10 @@ fn slidingBB(sq: Square, blockers: Bitboard, mask: Bitboard) Bitboard {
 
 inline fn reverseBitboard(b_: Bitboard) Bitboard {
     var b = b_;
-    b = (b & 0x5555555555555555) << 1 | ((b >> 1) & 0x5555555555555555);
-    b = (b & 0x3333333333333333) << 2 | ((b >> 2) & 0x3333333333333333);
-    b = (b & 0x0f0f0f0f0f0f0f0f) << 4 | ((b >> 4) & 0x0f0f0f0f0f0f0f0f);
-    b = (b & 0x00ff00ff00ff00ff) << 8 | ((b >> 8) & 0x00ff00ff00ff00ff);
+    b = ((b & 0x5555555555555555) << 1) | ((b >> 1) & 0x5555555555555555);
+    b = ((b & 0x3333333333333333) << 2) | ((b >> 2) & 0x3333333333333333);
+    b = ((b & 0x0f0f0f0f0f0f0f0f) << 4) | ((b >> 4) & 0x0f0f0f0f0f0f0f0f);
+    b = ((b & 0x00ff00ff00ff00ff) << 8) | ((b >> 8) & 0x00ff00ff00ff00ff);
 
     return (b << 48) | ((b & 0xffff0000) << 16) |
         ((b >> 16) & 0xffff0000) | (b >> 48);
@@ -372,7 +372,7 @@ fn filterPassedPawn(tile: types.Square, col: types.Color) types.Bitboard {
     const filter_adjacent: types.Bitboard = types.mask_file[tile.file().index()] | filterAdjacent(tile);
     const row_idx: u6 = @intCast(tile.rank().index());
     const bb_max: types.Bitboard = 0xFFFFFFFFFFFFFFFF;
-    const filter_top_bot: types.Bitboard = if (col.isWhite()) bb_max << types.board_size * (row_idx + 1) else bb_max >> types.board_size * (types.board_size - row_idx);
+    const filter_top_bot: types.Bitboard = if (col.isWhite()) (bb_max << (types.board_size * (row_idx + 1))) else (bb_max >> (types.board_size * (types.board_size - row_idx)));
     return filter_adjacent & filter_top_bot;
 }
 

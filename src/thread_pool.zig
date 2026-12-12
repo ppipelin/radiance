@@ -11,7 +11,7 @@ var buffer: [2048]u8 = undefined;
 var stdout_discard: std.Io.Writer.Discarding = undefined;
 
 /// Thread pointer to make sure there is no lost mutexes on reallocations
-pub var threads: std.ArrayListUnmanaged(*Thread) = .empty;
+pub var threads: std.ArrayList(*Thread) = .empty;
 
 const ThreadState = enum(u8) {
     wait,

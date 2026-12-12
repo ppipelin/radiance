@@ -48,7 +48,7 @@ const RootMove = struct {
     previous_score: types.Value = -types.value_infinite,
     average_score: types.Value = -types.value_infinite,
     average_score_squared: types.ValueExtended = @as(types.ValueExtended, @intCast(-types.value_infinite)) * types.value_infinite,
-    pv: std.ArrayListUnmanaged(types.Move) = .empty,
+    pv: std.ArrayList(types.Move) = .empty,
 
     fn sort(context: void, a: RootMove, b: RootMove) bool {
         _ = context;
@@ -270,7 +270,7 @@ pub fn iterativeDeepening(self: *Search, io: std.Io, allocator: std.mem.Allocato
             if (std.mem.indexOfScalar(types.Move, self.limits.searchmoves.items, move) == null)
                 continue;
         }
-        var pv_rm: std.ArrayListUnmanaged(types.Move) = .empty;
+        var pv_rm: std.ArrayList(types.Move) = .empty;
         try pv_rm.ensureTotalCapacity(allocator, types.max_plies);
         pv_rm.appendAssumeCapacity(move);
         self.root_moves[self.root_moves_len] = RootMove{ .pv = pv_rm };

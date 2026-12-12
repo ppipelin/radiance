@@ -81,8 +81,8 @@ pub fn fillAccumulator(acc: *Accumulator, pos: position.Position) void {
                 if (pos.bb_colors[abs_col.index()] & pos.bb_pieces[pt.index()] & (@as(u64, 1) << @intCast(sq)) == 0)
                     continue;
 
-                const row_w = featureIndex(.white, p, @enumFromInt(sq));
-                const row_b = featureIndex(.black, p, @enumFromInt(sq));
+                const row_w = featureIndex(.white, p, @fromBackingInt(@intCast(sq)));
+                const row_b = featureIndex(.black, p, @fromBackingInt(@intCast(sq)));
 
                 for (0..hidden_size) |neuron_idx| {
                     acc[types.Color.white.index()][neuron_idx] += l0w[row_w][neuron_idx];

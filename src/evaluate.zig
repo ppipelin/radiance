@@ -221,8 +221,8 @@ pub fn evaluateTable(pos: *const position.Position, ss_: ?[*]Search.Stack) error
     // Evaluate king pseudo legal moveset
     // Malus for mg bonus for eg
 
-    const white_king: types.Square = @enumFromInt(types.lsb(bb_white & pos.bb_pieces[types.PieceType.king.index()]));
-    const black_king: types.Square = @enumFromInt(types.lsb(bb_black & pos.bb_pieces[types.PieceType.king.index()]));
+    const white_king: types.Square = @fromBackingInt(@intCast(types.lsb(bb_white & pos.bb_pieces[types.PieceType.king.index()])));
+    const black_king: types.Square = @fromBackingInt(@intCast(types.lsb(bb_black & pos.bb_pieces[types.PieceType.king.index()])));
 
     if (endgame) {
         const moveset_white_king = tables.getAttacks(.king, .white, white_king, bb_all) & ~bb_white;
