@@ -42,7 +42,9 @@
 ## Evaluation
 
 - Since [radiance_5.0], default evaluation is via a self-play-trained NNUE with dual perspective.
-  - Current architecture is (768 → 512)*2 → 1 and trained from 6 million games
+  - Current architecture is (768 → 512)*2 → 8 and trained from 6 million games
+  - Copy-Make accumulators stored per ply with lazily performed fused updates
+  - Output buckets
 
 - [Tuned](https://www.chessprogramming.org/PeSTO%27s_Evaluation_Function) Piece-square Tables with setoption PSQ
 - [_AlphaZero_ Average Piece Values](https://arxiv.org/pdf/2009.04374)
